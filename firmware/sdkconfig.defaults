@@ -1,0 +1,29 @@
+# Target: Waveshare ESP32-C6-Touch-LCD-1.47 (see specs/001-coffee-bean-doser/research.md)
+CONFIG_IDF_TARGET="esp32c6"
+
+# ESP32-C6 has native USB-Serial-JTAG; route console/logging over it.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG_ENABLED=y
+
+# Custom partition table with a dedicated NVS partition for device_config
+# (calibration factor, tare offset, servo min/max speed - FR-022).
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# 1kHz FreeRTOS tick for finer control-loop timing (dose_cycle / weight_reader).
+CONFIG_FREERTOS_HZ=1000
+
+# LVGL v8.x (managed component, see main/idf_component.yml).
+CONFIG_LV_COLOR_DEPTH_16=y
+# Required for this SPI panel (JD9853): RGB565 must be sent MSB-first, but
+# the CPU produces it little-endian. Without this, only byte-order-invariant
+# colors (pure black 0x0000 / white 0xFFFF) render correctly - any other
+# color (grays, accent colors) comes out wrong/garish, which is exactly why
+# this only became visible once the UI stopped being just black-on-white.
+CONFIG_LV_COLOR_16_SWAP=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_FONT_MONTSERRAT_24=y
+# Dark Material-inspired theme (see main/ui/ui_common.c, applied at
+# runtime via lv_theme_default_init() so it doesn't rely on this Kconfig
+# value alone).
+CONFIG_LV_THEME_DEFAULT_DARK=y

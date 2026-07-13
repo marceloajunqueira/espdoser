@@ -1,0 +1,30 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "device_config.c"
+        "weight_reader.c"
+        "servo_control.c"
+        "dose_cycle.c"
+        "scale_mode.c"
+        "config_flow.c"
+        "ui/ui_common.c"
+        "ui/ui_dose_screen.c"
+        "ui/ui_scale_screen.c"
+        "ui/ui_config_pages.c"
+        "ui/ui_alert.c"
+    INCLUDE_DIRS
+        "."
+        "ui"
+    REQUIRES
+        nvs_flash
+        driver
+        esp_timer
+        esp_lcd
+        hx711
+        esp_bsp
+        esp_lcd_jd9853
+        esp_lcd_touch_axs5106
+        esp_lvgl_port
+        lvgl
+        esp_driver_ledc
+)

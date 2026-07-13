@@ -1,0 +1,8 @@
+# Managed component dependencies, matching the versions verified in the
+# official Waveshare ESP32-C6-Touch-LCD-1.47 ESP-IDF demo (03_lvgl_example).
+# See specs/001-coffee-bean-doser/research.md section 2 for details.
+dependencies:
+  idf: ">=5.1"
+  lvgl/lvgl: "^8.4.0"
+  espressif/esp_lcd_touch: "^1.1.2"
+  espressif/esp_lvgl_port: "^2.5.0"

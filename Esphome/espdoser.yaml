@@ -1,0 +1,142 @@
+ esphome:
+    name: espdoser
+    name_add_mac_suffix: true
+ esp32:
+      board: esp32-c3-devkitm-1
+
+ wifi:
+    ssid: 'Ornitorrinco'
+    password: '148casa45'
+    fast_connect: true
+
+ time:
+    - platform: sntp
+      id: esptime
+
+ ota:
+    platform: esphome
+
+ logger:
+    level: INFO
+    logs:
+      component: ERROR
+    baud_rate: 115200
+    hardware_uart: UART0
+
+ web_server:
+    port: 80
+    version: 3
+    
+ uart:
+    - id: uart_bus
+      rx_buffer_size: 5000
+      tx_pin: 21
+      rx_pin: 20
+      baud_rate: 115200
+ 
+ i2c:
+    id: i2cbus
+    scan: true
+    sda: 0
+    scl: 1
+    frequency: 50kHz
+ 
+ sensor:
+    - platform: internal_temperature
+      name: Board Internal Temperature
+      id: Board_Internal_Temperature
+      update_interval: 60s
+    - platform: uptime
+      name: Uptime Sensor
+      id: uptime_sensor
+      update_interval: 60s
+      filters:
+        - round: 0
+        - lambda: return x / 60;
+          
+ text_sensor:
+    - platform: wifi_info
+      ip_address:
+        name: Ip Address
+        id: ipaddress
+      mac_address:
+        name: ESP Mac Wifi Address
+        id: macaddress
+        
+ font:
+    - file: 'Font/arial.ttf'
+      id: font10
+      size: 10
+    - file: "Font/arial.ttf"
+      id: Title_Font
+      size: 14
+ stepper:
+    - platform: a4988
+      id: my_stepper
+      step_pin: GPIO3
+      dir_pin: GPIO4
+      sleep_pin:
+        number: GPIO5
+        inverted: true
+      max_speed: 4000 steps/s 
+      #acceleration: 12800 steps/s^2
+      #deceleration: 12800 steps/s^2
+
+ number:
+  - platform: template
+    name: Stepper Control
+    id: steps
+    min_value: 200
+    max_value: 400000
+    step: 400
+    optimistic: true
+            
+ button:
+  - platform: template
+    name: "Clockwise"
+    on_press:
+      lambda: |-
+        id(my_stepper).report_position(0);
+        id(my_stepper).set_target(id(steps).state);
+  - platform: template
+    name: "Anti-Clockwise"
+    on_press:
+      lambda: |-
+        id(my_stepper).report_position(id(steps).state);
+        id(my_stepper).set_target(0);
+  - platform: template
+    name: "Run"
+    on_press:
+      script.execute: run_motor
+  - platform: template
+    name: "Stop"
+    on_press:
+      script.stop: run_motor
+
+ script:
+  - id: run_motor
+    mode: queued
+    then:
+      - stepper.set_target:
+          id: my_stepper
+          target: 400
+      - stepper.report_position:
+          id: my_stepper
+          position: 0
+      - script.execute: run_motor
+
+ display:
+    - platform: ssd1306_i2c
+      model: "SSD1306 128x64"
+      update_interval: 1s
+      address: 0x3C
+      id: disp
+      pages:
+        - id: page_IP
+          lambda: |-
+            it.rectangle(0, 0, 128, 64);
+            it.line(0, 16, 128, 16);
+            it.printf(64, 10, id(Title_Font), TextAlign::CENTER, "Device Info");
+            it.printf(64, 24, id(font10), TextAlign::CENTER , "IP %s", id(ipaddress).state.c_str());
+            it.printf(64, 35, id(font10), TextAlign::CENTER , "ID %s", id(macaddress).state.substr(12,17).c_str());
+            it.printf(64, 56, id(font10), TextAlign::CENTER , "Uptime  %.0f", id(uptime_sensor).state);
